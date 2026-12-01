@@ -11,6 +11,8 @@ cd examples
 python3 ../search.py --config semantic-search.json "when did a customer change the spec after seeing something clickable"
 ```
 
+With the model installed, the first result is:
+
 ```
  1. [acme] examples/clients/acme/demo-feedback.md:1  · Acme Holdings, feedback after the first demo
     Once Maria could click through the prototype, she rewrote half the specification in one afternoon. …
@@ -44,7 +46,7 @@ How to ask, the options and the modes are in [SEARCH.md](SEARCH.md).
 
 ## A routine: the nightly index
 
-New files are found by keyword at once. Their embeddings are made at night, so a search during the day never waits for the model.
+New files are found by keyword at once. Their embeddings are made at night. During the day a search embeds what is waiting only when that is at most 400 passages, so a large batch of new files never makes a search slow.
 
 `search-index.plist.template` is that job for macOS. Fill in the four placeholders, save it as `~/Library/LaunchAgents/local.semantic-repo-search.index.plist`, and load it:
 
