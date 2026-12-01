@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Source of docs/readme/hero.png, in Vivarium 2.0. Render at 1920x768, device scale 2, then downsample to 2560x1024.
+     The picture is an SVG sampled onto a lattice of 4px by the script below. -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=JetBrains+Mono:wght@400&family=Red+Hat+Display:wght@300;400&display=block">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#020202}
+.hero{position:relative;width:1920px;height:768px;overflow:hidden;background:#020202;color:#e0e8eb;font-family:"Red Hat Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+canvas{position:absolute;left:0;top:0;width:1920px;height:768px}
+.copy{position:absolute;left:126px;top:0;bottom:40px;width:900px;display:flex;flex-direction:column;justify-content:center;z-index:3}
+.eyebrow{font:400 16px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#5cc4d8;display:flex;align-items:center;gap:16px}
+.eyebrow i{display:inline-flex;gap:6px}.eyebrow i b{width:9px;height:9px;border-radius:50%}
+.eyebrow span{color:#55636b}
+h1{margin:30px 0 0 -5px;font-family:"Fraunces",Georgia,serif;font-weight:300;font-variation-settings:"opsz" 144;font-size:166px;line-height:.96;letter-spacing:-.035em;color:#e0e8eb;padding-bottom:22px;white-space:nowrap;font-synthesis:none}
+.lede{text-wrap:balance;margin:12px 0 0;font-weight:400;font-size:34px;line-height:1.24;letter-spacing:-.01em;max-width:800px;color:#e0e8eb}
+.sub{text-wrap:balance;margin:16px 0 0;font-weight:300;font-size:23px;line-height:1.4;color:#9aa8b0;max-width:780px}
+.facts{position:absolute;left:126px;bottom:58px;z-index:3;font:400 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.03em;color:#55636b;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.facts b{font-weight:400;color:#e0e8eb}.facts s{text-decoration:none;color:#2c3a41}
+.mark{position:absolute;right:54px;top:44px;width:44px;height:44px;z-index:3;opacity:.95}.mark svg{width:100%;height:100%;display:block}
+svg.pic{position:absolute;left:1000px;top:0;width:920px;height:768px;overflow:visible}
+svg.src{visibility:hidden;z-index:0}
+svg.vec{z-index:2;--accent:#5cc4d8;--accent-2:#5cc4d8;--warm:#ffd98a;--ink:#e0e8eb;--ink-2:#e0e8eb;--ink-3:#55636b;--grey:#55636b;--green:#84c595;--red:#f683b3;--blue:#5cc4d8}
+svg.vec text.t{fill:var(--accent)}
+svg text{font-family:"JetBrains Mono",ui-monospace,monospace;fill:#9aa8b0;font-size:13.5px;letter-spacing:.06em;paint-order:stroke;stroke:#020202;stroke-width:5px;stroke-linejoin:round}
+svg text.t{font-size:15px;letter-spacing:.14em}
+svg.vec .spark{stroke:#d97757}
+svg text.s{font-family:"Fraunces",Georgia,serif;font-weight:300;font-variation-settings:"opsz" 144;font-size:25px;letter-spacing:0;fill:#e0e8eb;stroke:none}
+svg text.m{font-size:16.5px;letter-spacing:.02em;fill:#5cc4d8;stroke:none}
+</style></head><body>
+<div class="hero">
+  <canvas id="dots"></canvas>
+  <div class="copy">
+    <div class="eyebrow"><i><b style="background:#5cc4d8"></b><b style="background:#84c595"></b><b style="background:#ffd98a"></b><b style="background:#f683b3"></b></i>one script <span>/ Apple Silicon</span></div>
+    <h1>Repo Search</h1>
+    <p class="lede">Ask your repository a question in a full sentence.</p>
+    <p class="sub">Keywords first, a local embedding model second, the two lists fused. Nothing leaves your Mac.</p>
+  </div>
+  <div class="facts"><b>1</b> script <s>·</s> <b>0</b> packages for keyword mode <s>·</s> <b>SQLite FTS5</b> + MLX <s>·</s> <b>also a</b> Claude Code plugin</div>
+  <div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><filter id="mb1_82" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.82"/></filter><clipPath id="mc"><rect width="64" height="64" rx="14"/></clipPath></defs><rect width="64" height="64" rx="14" fill="#0c1114"/><g clip-path="url(#mc)"><circle cx="24" cy="24" r="9.88" fill="#bc8a34" opacity="0.5" filter="url(#mb1_82)"/><circle cx="8" cy="8" r="1.83" fill="#bc8a34" opacity="0.6"/><circle cx="16" cy="8" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="24" cy="8" r="2.14" fill="#ffd98a" opacity="0.72"/><circle cx="32" cy="8" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="40" cy="8" r="1.83" fill="#bc8a34" opacity="0.6"/><circle cx="48" cy="8" r="1.53" fill="#bc8a34" opacity="0.5"/><circle cx="56" cy="8" r="1.2" fill="#bc8a34" opacity="0.37"/><circle cx="8" cy="16" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="16" cy="16" r="2.36" fill="#ffd98a" opacity="0.8"/><circle cx="24" cy="16" r="2.52" fill="#ffd98a" opacity="0.86"/><circle cx="32" cy="16" r="2.36" fill="#ffd98a" opacity="0.8"/><circle cx="40" cy="16" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="48" cy="16" r="1.7" fill="#bc8a34" opacity="0.56"/><circle cx="56" cy="16" r="1.33" fill="#bc8a34" opacity="0.42"/><circle cx="8" cy="24" r="2.14" fill="#ffd98a" opacity="0.72"/><circle cx="16" cy="24" r="2.52" fill="#ffd98a" opacity="0.86"/><circle cx="32" cy="24" r="2.52" fill="#ffd98a" opacity="0.86"/><circle cx="40" cy="24" r="2.14" fill="#ffd98a" opacity="0.72"/><circle cx="48" cy="24" r="1.76" fill="#bc8a34" opacity="0.58"/><circle cx="56" cy="24" r="1.38" fill="#bc8a34" opacity="0.44"/><circle cx="8" cy="32" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="16" cy="32" r="2.36" fill="#ffd98a" opacity="0.8"/><circle cx="24" cy="32" r="2.52" fill="#ffd98a" opacity="0.86"/><circle cx="32" cy="32" r="2.36" fill="#ffd98a" opacity="0.8"/><circle cx="40" cy="32" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="48" cy="32" r="1.7" fill="#bc8a34" opacity="0.56"/><circle cx="56" cy="32" r="1.33" fill="#bc8a34" opacity="0.42"/><circle cx="8" cy="40" r="1.83" fill="#bc8a34" opacity="0.6"/><circle cx="16" cy="40" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="24" cy="40" r="2.14" fill="#ffd98a" opacity="0.72"/><circle cx="32" cy="40" r="2.05" fill="#ffd98a" opacity="0.69"/><circle cx="40" cy="40" r="1.83" fill="#bc8a34" opacity="0.6"/><circle cx="48" cy="40" r="1.53" fill="#bc8a34" opacity="0.5"/><circle cx="56" cy="40" r="1.2" fill="#bc8a34" opacity="0.37"/><circle cx="8" cy="48" r="1.53" fill="#bc8a34" opacity="0.5"/><circle cx="16" cy="48" r="1.7" fill="#bc8a34" opacity="0.56"/><circle cx="24" cy="48" r="1.76" fill="#bc8a34" opacity="0.58"/><circle cx="32" cy="48" r="1.7" fill="#bc8a34" opacity="0.56"/><circle cx="40" cy="48" r="1.53" fill="#bc8a34" opacity="0.5"/><circle cx="8" cy="56" r="1.2" fill="#bc8a34" opacity="0.37"/><circle cx="16" cy="56" r="1.33" fill="#bc8a34" opacity="0.42"/><circle cx="24" cy="56" r="1.38" fill="#bc8a34" opacity="0.44"/><circle cx="32" cy="56" r="1.33" fill="#bc8a34" opacity="0.42"/><circle cx="40" cy="56" r="1.2" fill="#bc8a34" opacity="0.37"/><circle cx="24" cy="24" r="5.2" fill="#ffd98a"/><circle cx="24" cy="24" r="2.34" fill="#fff6dc"/><circle cx="52" cy="52" r="5.6" fill="#84c595"/></g></svg>
+</div>
+  <svg class="pic src" viewBox="0 0 920 768"><defs></defs></svg>
+  <svg class="pic vec" viewBox="0 0 920 768"></svg>
+</div>
+<script>
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NS="http://www.w3.org/2000/svg",pic=document.querySelector("svg.src");
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||pic).appendChild(e);return e}
+function dust(seed,n,x0,x1,y0,y1,col,op){const r=rng(seed);const g=el("g",{});pic.insertBefore(g,pic.children[1]);for(let i=0;i<n;i++){el("circle",{cx:x0+r()*(x1-x0),cy:y0+r()*(y1-y0),r:.6+r()*1.7,fill:col,opacity:(op||.5)*r()},g)}}
+function trail(d,col,n,seed){const p=el("path",{d:d,fill:"none",stroke:col,"stroke-width":1.3,opacity:.55});const L=p.getTotalLength(),r=rng(seed||7);for(let i=0;i<n;i++){const q=p.getPointAtLength(L*(i+.5)/n);el("circle",{cx:q.x+(r()-.5)*10,cy:q.y+(r()-.5)*10,r:1+r()*1.8,fill:col,opacity:.25+.6*r(),filter:"url(#soft)"})}return p}
+
+window.DOTMODE=true;dust=function(){};
+trail=function(d,col){return el("path",{d:d,fill:"none",stroke:col,"stroke-width":1.3,"class":"dot"})};
+
+const r=rng(17),qx=430,qy=330;el("circle",{cx:qx,cy:qy,r:170,fill:"#5fb5bb",opacity:.10,filter:"url(#haze)"});
+const P=[];for(let i=0;i<190;i++){const a=r()*6.283,d=Math.pow(r(),.6)*330;P.push({x:470+Math.cos(a)*d*1.15,y:350+Math.sin(a)*d*.86})}
+const near=new Set();for(let i=P.length-1;i>=0;i--)if(Math.hypot(P[i].x-qx,P[i].y-qy)<135)P.splice(i,1);
+for(let i=0;i<6;i++){const a=i*1.047+.5+(r()-.5)*.5,d=58+r()*62;const q={x:qx+Math.cos(a)*d,y:qy+Math.sin(a)*d};P.push(q);near.add(q)}
+[60,115].forEach(R=>el("circle",{cx:qx,cy:qy,r:R,fill:"none",stroke:"#5fb5bb","stroke-width":1,opacity:.35,"stroke-dasharray":"2 7","class":"dot ring"}));
+P.forEach(p=>{if(near.has(p)){el("line",{x1:qx,y1:qy,x2:p.x,y2:p.y,stroke:"#7ccad0","stroke-width":1.1,opacity:.7,"class":"dot"});el("circle",{cx:p.x,cy:p.y,r:5.5,fill:"#7ccad0",filter:"url(#glow)"})}else el("circle",{cx:p.x,cy:p.y,r:1.6+r()*1.6,fill:"#8d9a95",opacity:.25+.4*r()})});
+el("circle",{cx:qx,cy:qy,r:9,fill:"#f2b7d2",filter:"url(#glow)"});
+function lab(x,y,t,s2,col,an){const a=el("text",{x:x,y:y,"text-anchor":an||"start",style:`fill:${col};letter-spacing:.14em;font-size:15px`});a.textContent=t;if(s2){const b=el("text",{x:x,y:y+20,"text-anchor":an||"start",style:"font-size:11.5px"});b.textContent=s2}}
+lab(qx-150,qy-8,"your question","a full sentence","#f2b7d2","end");lab(qx+140,qy-120,"nearest by meaning","a local embedding model","#7ccad0");
+const g=el("g",{transform:"translate(520,520)"});el("rect",{width:350,height:150,rx:12,fill:"#0f1716",stroke:"#2a3733"},g);
+[["1","notes/release-planning.md:3"],["2","clients/acme/demo-feedback.md:1"],["3","notes/reading-list.md:5"]].forEach((row,i)=>{const t=el("text",{x:22,y:44+i*38,style:`font-size:14px;letter-spacing:.02em;fill:${i?"#aab7b2":"#e3ebe7"}`},g);t.textContent=row[0]+"  "+row[1]});
+lab(520,502,"keyword + meaning, fused by rank",null,"#8d9a95");</script>
+<script>
+const PITCH=4, W=1920, H=768, PX=1000, PAL={"ground": "#020202", "grid": "#1f2a30", "cell": "#5cc4d8", "scaf": "#1e7f92", "gro": "#84c595", "groHi": "#c2e8cb", "groLo": "#559467", "seed": "#ffd98a", "seedRing": "#bc8a34", "rose": "#f683b3", "tip": "#e0e8eb", "grey": "#55636b", "ink2": "#9aa8b0"}, ROLE={"accent": "cell", "accent-2": "cell", "warm": "seed", "ink": "tip", "ink-2": "tip", "ink-3": "grey", "grey": "grey", "green": "gro", "red": "rose", "blue": "cell"}, HEXMAP={"#9aaae0": "cell", "#e2aa4e": "seed", "#6cc08f": "gro", "#9ba6a2": "grey", "#e9d9b0": "tip", "#5fb5bb": "cell", "#7ccad0": "cell", "#f2b7d2": "rose", "#8d9a95": "grey", "#6f8fd6": "cell", "#7f8f8a": "grey", "#e98a5a": "seedRing", "#d2664f": "rose", "#b9c0bd": "tip", "#2a3733": "grid"};
+const DOTS={core:0.05,rim:0.02,bloom:0.06,spread:1.8,size:0.34};          // "Yours, 14 November"
+function h2r(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function mix(h,t,k){const a=h2r(h);return'rgb('+a.map((v,i)=>Math.round(v+(t[i]-v)*k)).join(',')+')'}
+function rgba(h,a){const c=h2r(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function lum(h){const c=h2r(h).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function drawDot(ctx,x,y,r,hex,level){
+  const Y=lum(hex),G=h2r(PAL.ground);
+  if(level>.55&&r>=1.5){const br=r*DOTS.spread,a=DOTS.bloom*level*(.25+.75*Math.pow(Y,.45));const g=ctx.createRadialGradient(x,y,r*.6,x,y,br);g.addColorStop(0,rgba(hex,a));g.addColorStop(.45,rgba(hex,a*.32));g.addColorStop(1,rgba(hex,0));ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-br,y-br,br*2,br*2);ctx.globalCompositeOperation='source-over'}
+  const body=level<1?mix(hex,G,(1-level)*.75):hex;
+  const g=ctx.createRadialGradient(x-r*.12,y-r*.18,0,x,y,r);
+  g.addColorStop(0,level<1?body:mix(hex,[255,255,255],DOTS.core*(.35+.65*Math.sqrt(Y))));g.addColorStop(.5,body);g.addColorStop(1,level<1?body:mix(hex,G,DOTS.rim));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+}
+const roles=Object.entries(PAL).filter(([k])=>!['ground','ink2'].includes(k)).map(([k,v])=>[k,h2r(v)]);
+function nearest(r,g,b){let best=null,bd=1e9;for(const [k,c] of roles){const d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;if(d<bd){bd=d;best=k}}return PAL[best]}
+function toRole(v){if(!v)return v;v=v.trim();let m=v.match(/^var\(--([a-z0-9-]+)\)$/);if(m)return PAL[ROLE[m[1]]||'tip'];if(HEXMAP[v.toLowerCase()])return PAL[HEXMAP[v.toLowerCase()]];return v}
+function dark(v){return /^#[0-9a-f]{6}$/i.test(v)&&lum(v)<.03}
+(async function(){
+  await document.fonts.ready;
+  const src=document.querySelector('svg.src'), vec=document.querySelector('svg.vec');
+  // what stays drawn (icons, cards, nodes, words) moves to the vector layer; connectors and walls stay to become dots
+  src.querySelectorAll(':scope > line').forEach(e=>e.classList.add('dot'));
+  [...src.children].forEach(ch=>{if(ch.tagName==='defs')return;if(!ch.classList.contains('dot'))vec.appendChild(ch)});
+  for(const layer of [src,vec]){
+    layer.querySelectorAll('[filter]').forEach(e=>{if(e.getAttribute('filter').includes('haze'))e.remove();else e.removeAttribute('filter')});
+    layer.querySelectorAll('*').forEach(e=>{
+      for(const a of ['fill','stroke']){let v=e.getAttribute(a);if(v==null)continue;v=toRole(v);if(a==='fill'&&dark(v))v=layer===src?'none':'#0a0e10';e.setAttribute(a,v)}
+      const st=e.getAttribute('style');if(st){const m=st.match(/fill:\s*([^;]+)/);if(m){const c=toRole(m[1]);e.setAttribute('style',st.replace(/fill:\s*[^;]+/,'fill:'+(c===PAL.grey?PAL.ink2:c)))}}
+    });
+  }
+  src.querySelectorAll('defs').forEach(e=>e.remove());
+  src.querySelectorAll('*').forEach(e=>{const s=e.getAttribute('stroke');if(s&&s!=='none'){const w=parseFloat(e.getAttribute('stroke-width')||'1');e.setAttribute('stroke-width',(w>=2?2.05:1.05)*PITCH);e.removeAttribute('stroke-dasharray');e.setAttribute('stroke-linecap','round')}});
+  const xml='<svg xmlns="http://www.w3.org/2000/svg" width="920" height="768" viewBox="0 0 920 768">'+src.innerHTML+'</svg>';
+  const img=new Image();await new Promise(r=>{img.onload=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)});
+  const SS=2,oc=document.createElement('canvas');oc.width=920*SS;oc.height=768*SS;const ox=oc.getContext('2d');ox.drawImage(img,0,0,920*SS,768*SS);
+  const D=ox.getImageData(0,0,oc.width,oc.height).data;
+  const cv=document.getElementById('dots'),ctx=cv.getContext('2d');cv.width=W*2;cv.height=H*2;ctx.scale(2,2);
+  const cols=Math.floor(W/PITCH),rows=Math.floor(H/PITCH),offx=(W-cols*PITCH)/2+PITCH/2,offy=(H-rows*PITCH)/2+PITCH/2;
+  // the lattice, always at the back; quieter under the words
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=offx+i*PITCH,y=offy+j*PITCH;const k=x<880?.35+.65*Math.max(0,(x-560)/320):1;ctx.fillStyle=rgba('#2a3840',Math.max(.4,k));ctx.beginPath();ctx.arc(x,y,PITCH*.105,0,6.2832);ctx.fill()}
+  const cell=PITCH*SS;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const x=offx+i*PITCH,y=offy+j*PITCH,sx0=Math.round((x-PX-PITCH/2)*SS),sy0=Math.round((y-PITCH/2)*SS);
+    if(sx0<0||sx0+cell>oc.width)continue;
+    let A=0,R=0,Gc=0,B=0,n=0;
+    for(let yy=sy0;yy<sy0+cell;yy++){if(yy<0||yy>=oc.height)continue;for(let xx=sx0;xx<sx0+cell;xx++){const o=(yy*oc.width+xx)*4,a=D[o+3];A+=a;R+=D[o]*a;Gc+=D[o+1]*a;B+=D[o+2]*a;n++}}
+    if(!n||!A)continue;const cov=A/(n*255);if(cov<.09)continue;
+    const hex=nearest(R/A,Gc/A,B/A);if(hex===PAL.grid)continue;
+    const level=Math.min(1,cov*1.7);drawDot(ctx,x,y,PITCH*DOTS.size*(.5+.5*level)*(level>=1?1.12:1),hex,level<.6?.6:level>=.95?1:.85);
+  }
+  document.title='done';
+})();
+</script>
+</body></html>

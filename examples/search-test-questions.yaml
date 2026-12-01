@@ -1,0 +1,18 @@
+# A tiny evaluation set over the example corpus. Each question names the file that should come up.
+questions:
+  - id: q1
+    group: exact
+    q: "Northwind invoice twelve hours"
+    answers: [{path: examples/clients/northwind/invoice-dispute.md}]
+  - id: q2
+    group: meaning
+    q: "when did a customer change the spec after seeing something clickable"
+    answers: [{path: examples/clients/acme/demo-feedback.md}]
+  - id: q3
+    group: meaning
+    q: "why was the launch postponed"
+    answers: [{path: examples/notes/2026-03-02-release-planning.md}]
+  - id: q4
+    group: meaning
+    q: "how to get better results when baking"
+    answers: [{path: examples/notes/reading-list.md}]

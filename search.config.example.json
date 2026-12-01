@@ -1,0 +1,12 @@
+{
+  "index_dir": ".search-index",
+  "model": "harrier-0.6b",
+  "extensions": [".md", ".txt", ".yaml", ".yml"],
+  "exclude": "search-test-questions",
+  "transcripts": "~/.claude/projects/*my-repo*/*.jsonl",
+  "labels": {
+    "folder": "clients",
+    "own": ["templates", "admin"],
+    "words": {"acme": ["Acme", "Acme Holdings"]}
+  }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The nightly refresh of the search index (keywords and embeddings), as a launchd agent.
+     Replace each __PLACEHOLDER__, save as ~/Library/LaunchAgents/local.semantic-repo-search.index.plist,
+     then: launchctl load ~/Library/LaunchAgents/local.semantic-repo-search.index.plist
+     __PYTHON__     an interpreter with mlx-embeddings, e.g. ~/.local/share/semantic-repo-search/venv/bin/python (full path)
+     __SEARCH_PY__  the full path of search.py
+     __REPO__       the full path of the repository to index
+     __LOG__        the full path of a log file, e.g. ~/Library/Logs/semantic-repo-search.log (full path) -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.semantic-repo-search.index</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>__SEARCH_PY__</string>
+    <string>index</string>
+  </array>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>__LOG__</string>
+  <key>StandardErrorPath</key><string>__LOG__</string>
+</dict>
+</plist>

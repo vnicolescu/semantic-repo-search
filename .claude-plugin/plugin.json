@@ -1,0 +1,5 @@
+{
+  "name": "semantic-repo-search",
+  "version": "0.1.0",
+  "description": "Search the current git repository by keyword and by meaning, fully local (SQLite FTS5 plus an MLX embedding model on Apple Silicon)."
+}
