@@ -1,7 +1,16 @@
 #!/bin/sh
 # Runs search.py. Looks for it in order: $SEMANTIC_SEARCH_PY, then the root of
-# this repository (which is also the plugin root).
-here="$(cd "$(dirname "$0")/.." && pwd)"
+# this repository (which is also the plugin root). Symlinks to this launcher are
+# followed first, so it also works when linked into a folder on PATH.
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in
+    /*) self="$link" ;;
+    *) self="$(dirname "$self")/$link" ;;
+  esac
+done
+here="$(cd "$(dirname "$self")/.." && pwd -P)"
 for f in "$SEMANTIC_SEARCH_PY" "$here/search.py"; do
   if [ -n "$f" ] && [ -f "$f" ]; then exec python3 "$f" "$@"; fi
 done

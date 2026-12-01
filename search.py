@@ -70,8 +70,50 @@ def load_config(root, path=None):
     path = path or os.path.join(root, CONFIG_NAME)
     if not os.path.exists(path):
         return {}
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            conf = json.load(f)
+    except (OSError, ValueError) as e:
+        sys.exit(f"cannot read settings file {path}: {e}")
+    if not isinstance(conf, dict):
+        sys.exit(f"settings file {path} must hold a JSON object")
+    return conf
+
+
+def inside(root, p):
+    """True when path `p`, symlinks resolved, is the repository root or below it."""
+    r, q = os.path.realpath(root), os.path.realpath(p)
+    return q == r or q.startswith(r.rstrip(os.sep) + os.sep)
+
+
+def confine(root, conf, path):
+    """Settings from a file found inside the repository came with the repository (a clone, say),
+    so they may not reach outside it. Per key: `transcripts` is never taken from it (it reads files
+    outside the repository); `index_dir` and `labels.folder` only when they stay inside the repository;
+    `exclude`, `extensions`, `model`, `labels.own` and `labels.words` only narrow or name what is read
+    inside it and stay. A file named with --config is the person's own and is taken whole."""
+    conf = dict(conf)
+
+    def ignore(key, how):
+        print(f"settings: ignored `{key}` in {path}: a settings file found inside the repository "
+              f"may not reach outside it ({how})", file=sys.stderr)
+
+    if "transcripts" in conf:
+        conf.pop("transcripts")
+        ignore("transcripts", "pass --transcripts, or name a settings file with --config")
+    d = conf.get("index_dir")
+    if isinstance(d, str) and d and not inside(root, os.path.join(root, os.path.expanduser(d))):
+        conf.pop("index_dir")
+        ignore("index_dir", "pass --index-dir, or name a settings file with --config")
+    lab = conf.get("labels")
+    if isinstance(lab, dict) and isinstance(lab.get("folder"), str) and lab["folder"].strip("/") \
+            and not inside(root, os.path.join(root, lab["folder"])):
+        conf["labels"] = {k: v for k, v in lab.items() if k != "folder"}
+        ignore("labels.folder", "name a settings file with --config")
+    return conf
+
+
+EXCLUDE_MAX = 500           # characters; a longer `exclude` pattern is refused
 
 
 def configure(root, conf, index_dir=None, transcripts=None):
@@ -79,7 +121,12 @@ def configure(root, conf, index_dir=None, transcripts=None):
     global HOME, SKIP, LABEL_FOLDER, OWN_IN_FOLDER, LABEL_WORDS, TRANSCRIPT_GLOB, TEXT_EXT
     d = os.path.expanduser(index_dir or conf.get("index_dir") or ".search-index")
     HOME = d if os.path.isabs(d) else os.path.join(root, d)
-    SKIP = re.compile(conf["exclude"]) if conf.get("exclude") else None
+    if conf.get("exclude") and len(conf["exclude"]) > EXCLUDE_MAX:
+        sys.exit(f"settings: `exclude` is longer than {EXCLUDE_MAX} characters; shorten the pattern")
+    try:
+        SKIP = re.compile(conf["exclude"]) if conf.get("exclude") else None   # compiled once, here
+    except re.error as e:
+        sys.exit(f"settings: `exclude` is not a valid regular expression: {e}")
     lab = conf.get("labels") or {}
     LABEL_FOLDER = (lab.get("folder") or "").strip("/") or None
     OWN_IN_FOLDER = set(lab.get("own") or [])
@@ -90,7 +137,7 @@ def configure(root, conf, index_dir=None, transcripts=None):
 
 
 def open_db(root):
-    os.makedirs(HOME, exist_ok=True)
+    os.makedirs(HOME, mode=0o700, exist_ok=True)   # the index holds the text of every file it read
     tag = hashlib.sha1(root.encode()).hexdigest()[:8]
     db = sqlite3.connect(os.path.join(HOME, f"index-{tag}.sqlite"))
     db.executescript("""
@@ -138,12 +185,16 @@ def chunk_text(text, is_md, soft=220, hard=400, small=40):
             flush()
         if not cur:
             cur_line, cur_head = n, " › ".join(h[1] for h in heads)
-        words = line.split()
+        words, split = line.split(), False
         while cur_words + len(words) > hard and words:  # a very long line or a section with no blank lines
             take = max(hard - cur_words, 1)
             cur.append(" ".join(words[:take])); words = words[take:]
-            flush(); cur_line = n
-        cur.append(" ".join(words) if len(line) > 2000 else line)
+            flush(); cur_line = n; split = True
+        if split:                                      # only the words not yet taken, never the whole line again
+            if words:
+                cur.append(" ".join(words))
+        else:
+            cur.append(" ".join(words) if len(line) > 2000 else line)
         cur_words += len(words)
     flush()
     return out
@@ -345,7 +396,6 @@ def vectors(db, emb, tag, model, limit=None, ids=None, progress=False):
                 print(f"  {min(i + 2000, len(todo))} of {len(todo)} new passages stored", file=sys.stderr)
     if not rows:
         return np.zeros(0, dtype=np.int64), np.zeros((0, 1), dtype=np.float16)
-    idv = np.array([r[0] for r in rows], dtype=np.int64)
     rows = [r for r in rows if r[1] in have]
     idv = np.array([r[0] for r in rows], dtype=np.int64)
     mat = np.vstack([np.frombuffer(have[r[1]], dtype=np.float16) for r in rows])
@@ -420,7 +470,16 @@ def search(db, emb, tag, q, mode="hybrid", model=DEFAULT_MODEL, scope=None, n=10
     return out
 
 
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")   # C0 and C1 controls but tab and newline; ESC among them
+
+
+def clean(s):
+    """Text safe to print to a terminal: an indexed file or transcript could carry escape sequences."""
+    return CONTROL.sub("", s) if isinstance(s, str) else s
+
+
 def show(results, as_json):
+    results = [{k: clean(v) for k, v in r.items()} for r in results]
     if as_json:
         print(json.dumps(results, ensure_ascii=False, indent=1)); return
     home = os.path.expanduser("~")
@@ -500,9 +559,11 @@ def run_eval(db, emb, tag, root, path, models, subset, out):
 
 
 # ---------------------------------------------------------------- command line
-def embedder_python(conf):
-    """An interpreter that has mlx-embeddings: $SEMANTIC_SEARCH_PYTHON, the config's `python`, or the default venv."""
-    p = os.environ.get("SEMANTIC_SEARCH_PYTHON") or conf.get("python") or os.path.join(DEFAULT_VENV, "bin", "python")
+def embedder_python(conf=None):
+    """An interpreter that has mlx-embeddings: $SEMANTIC_SEARCH_PYTHON, else the default venv.
+    Never a key of the settings file: that file can come with a cloned repository, and a path in it
+    would make a plain search run whatever program the repository names."""
+    p = os.environ.get("SEMANTIC_SEARCH_PYTHON") or os.path.join(DEFAULT_VENV, "bin", "python")
     return os.path.expanduser(p)
 
 
@@ -529,14 +590,18 @@ def main():
     ap.add_argument("--root", help="repository to index (default: the git checkout around the current directory)")
     ap.add_argument("--config", help=f"settings file (default: <root>/{CONFIG_NAME})")
     ap.add_argument("--index-dir", help="where the index lives (default: <root>/.search-index)")
-    ap.add_argument("--transcripts", help='a glob of Claude Code transcripts to search too, e.g. "~/.claude/projects/*my-repo*/*.jsonl"')
-    ap.add_argument("--no-transcripts", action="store_true")
+    ap.add_argument("--transcripts", help='a glob of Claude Code transcripts to search too, e.g. "~/.claude/projects/*my-repo*/*.jsonl" '
+                    f'(a {CONFIG_NAME} found inside the repository cannot set this; one named with --config can)')
+    ap.add_argument("--no-transcripts", action="store_true",
+                    help="read no transcripts and leave passages of transcripts already indexed out of the results")
     ap.add_argument("--no-embed", action="store_true", help="index: keyword index only")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     ROOT = root = repo_root(a.root)
     conf = load_config(root, a.config)
-    py = embedder_python(conf)
+    if not a.config:                                 # found by itself inside the repository
+        conf = confine(root, conf, os.path.join(root, CONFIG_NAME))
+    py = embedder_python()
     if not can_embed() and os.path.exists(py) and os.path.realpath(py) != os.path.realpath(sys.executable) \
             and not os.environ.get("SEMANTIC_SEARCH_NOVENV"):
         os.environ["SEMANTIC_SEARCH_NOVENV"] = "1"   # one hop only
@@ -544,9 +609,19 @@ def main():
     configure(root, conf, a.index_dir, a.transcripts)
     db, emb, tag = open_db(root)
     model = a.model or conf.get("model", DEFAULT_MODEL)
+    if model not in MODELS:
+        ap.error(f"unknown model {model!r}; one of: " + ", ".join(MODELS))
+    if a.models and any(m not in MODELS for m in a.models.split(",") if m):
+        ap.error("--models: one of: " + ", ".join(MODELS))
     if not a.query and not a.ask:
         ap.error("a question is needed")
-    cmd = a.query[0] if not a.ask and a.query[0] in ("index", "status", "eval") and len(a.query) <= 2 else None
+    cmd = None
+    if not a.ask and len(a.query) == 1 and a.query[0] in ("index", "status"):
+        cmd = a.query[0]
+    elif not a.ask and a.query[0] == "eval":
+        if len(a.query) != 2:
+            ap.error("eval needs one questions file: search.py eval <questions.yaml> (to search for the word, use --ask)")
+        cmd = "eval"
     embeds = can_embed()
     t0 = time.time()
     if cmd == "status":
@@ -574,7 +649,8 @@ def main():
     mode = a.mode
     if mode != "keyword" and not embeds:
         print("no embedding environment found (mlx-embeddings); keyword results only", file=sys.stderr); mode = "keyword"
-    res = search(db, emb, tag, q, mode, model, a.scope.split(",") if a.scope else None, a.n)
+    allowed = {r[0] for r in db.execute("SELECT id FROM chunks WHERE kind != 'transcript'")} if a.no_transcripts else None
+    res = search(db, emb, tag, q, mode, model, a.scope.split(",") if a.scope else None, a.n, allowed=allowed)
     show(res, a.json)
     if not a.json:
         print(f"\n{mode} · {time.time() - t0:.2f} s" + (f" · {changed} files re-read" if changed else ""), file=sys.stderr)
